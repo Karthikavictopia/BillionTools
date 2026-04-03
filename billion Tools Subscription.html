@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Billion Tools</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #e8e8e8;
+      display: flex; justify-content: center; align-items: flex-start;
+      min-height: 100vh; padding: 32px 0;
+      font-family: 'Lato', sans-serif;
+    }
+    .app-wrap {
+      width: 481px; background: #fff;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      min-height: 820px;
+    }
+    .screen { display: none; flex-direction: column; min-height: 820px; }
+    .screen.active { display: flex; }
+    .panel {
+      display: none; flex-direction: column; flex: 1;
+      overflow-y: auto; gap: 24px; padding: 24px 30px 36px;
+    }
+    .panel.active { display: flex; }
+
+    /* ── Shared ── */
+    .status-bar { display: flex; align-items: center; justify-content: space-between; height: 33px; flex-shrink: 0; }
+    .status-time { padding: 6.4px 26.88px; font-size: 16px; font-weight: 600; color: #282828; }
+    .status-icons img { height: 26px; width: 114px; display: block; }
+    .back-btn { display: flex; align-items: center; gap: 8px; background: none; border: none; cursor: pointer; padding: 0; text-decoration: none; }
+    .back-btn img { width: 10px; height: 18px; display: block; }
+    .back-label { font-size: 17px; font-weight: 500; color: #282828; }
+    .page-title { font-size: 25px; font-weight: 700; color: #282828; line-height: 1; }
+    .section-label { font-size: 17px; font-weight: 500; color: #282828; line-height: 1; }
+    .divider { width: 100%; height: 1px; background: #e0e0e0; flex-shrink: 0; }
+
+    /* ══════════════════════════════
+       HOME
+    ══════════════════════════════ */
+    .home-statusbar { background: #f7f6ff; }
+    .home-navbar { background: #f7f6ff; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 24px; }
+    .logo img { height: 35px; width: 144px; object-fit: cover; display: block; }
+    .nav-icons { display: flex; align-items: center; gap: 16px; }
+    .nav-icons img { display: block; cursor: pointer; }
+    .nav-icons .icon-search { width: 30px; height: 30px; }
+    .nav-icons .icon-lang   { width: 33px; height: 34px; }
+    .nav-icons .icon-font   { width: 30px; height: 30px; object-fit: cover; }
+    .nav-icons .icon-sound  { width: 30px; height: 30px; }
+    .nav-icons .icon-gear   { width: 32px; height: 32px; }
+    .page-content { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; padding: 24px 30px; }
+    .welcome-card {
+      background: linear-gradient(145.64deg, rgb(30,15,65) 15.83%, rgb(66,35,139) 84.17%);
+      border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .welcome-top { display: flex; align-items: flex-start; gap: 8px; }
+    .get-premium-btn {
+      background: rgba(255,215,0,0.12); border: 1.5px solid #ffd600;
+      border-radius: 10px; padding: 10px 16px; cursor: pointer; width: 100%;
+      font-family: 'Lato', sans-serif; font-size: 15px; font-weight: 700; color: #ffd600;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      letter-spacing: 0.3px;
+    }
+    .welcome-left { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+    .welcome-greeting { display: flex; align-items: center; gap: 8px; }
+    .welcome-greeting span { font-size: 21px; font-weight: 600; color: #fff; }
+    .welcome-greeting img { width: 25px; height: 25px; object-fit: cover; }
+    .welcome-text { display: flex; flex-direction: column; gap: 8px; }
+    .welcome-name { font-size: 21px; font-weight: 600; color: #fff; line-height: 1; }
+    .welcome-company { font-family: 'Inter', sans-serif; font-size: 16px; color: #fff; line-height: 1.3; }
+    .welcome-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; align-self: stretch; }
+    .welcome-avatar { width: 49px; height: 50px; display: block; }
+    .welcome-coins { display: flex; align-items: center; gap: 8px; }
+    .welcome-coins img { width: 24px; height: 24px; }
+    .welcome-coins span { font-size: 21px; font-weight: 600; color: #fff; }
+    .thought-card { background: #fff; border-radius: 16px; box-shadow: 0px 4px 8px rgba(0,0,0,0.1); padding: 16px; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+    .thought-image-wrap { width: 100%; border-radius: 16px; overflow: hidden; position: relative; }
+    .thought-image-wrap img { width: 100%; height: 300px; object-fit: cover; border-radius: 16px; display: block; }
+    .quote-badge { position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); background: #fff; border-radius: 25px; box-shadow: 0px 1px 3px rgba(0,0,0,0.25); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; }
+    .quote-badge img { width: 27px; height: 27px; }
+    .thought-title { font-size: 21px; font-weight: 600; color: #282828; text-align: center; line-height: 1.3; padding-top: 16px; }
+    .thought-actions { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+    .btn-primary { background: #512da8; border: none; border-radius: 13px; padding: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; width: 100%; font-family: 'Lato', sans-serif; }
+    .btn-primary span { font-size: 17px; font-weight: 600; color: #fff; }
+    .btn-primary img { width: 20px; height: 20px; }
+    .btn-outline { background: #fff; border: 1px solid #512da8; border-radius: 13px; padding: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; width: 100%; font-family: 'Lato', sans-serif; }
+    .btn-outline span { font-size: 17px; font-weight: 600; color: #512da8; }
+    .btn-outline img { width: 20px; height: 20px; }
+    .learning-card { border-radius: 16px; box-shadow: 0px 4px 8px rgba(0,0,0,0.1); overflow: hidden; }
+    .learning-thumb { position: relative; width: 100%; height: 170px; background: #e3dfff; overflow: hidden; }
+    .learning-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .video-badge { position: absolute; bottom: 12px; right: 16px; background: #606060; border-radius: 6px; padding: 4px 8px; font-family: 'Inter', sans-serif; font-size: 16px; color: #fff; }
+    .learning-body { background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .learning-info { display: flex; flex-direction: column; gap: 12px; }
+    .learning-title { font-size: 21px; font-weight: 600; color: #282828; line-height: 1; }
+    .learning-section { font-family: 'Inter', sans-serif; font-size: 16px; color: #606060; line-height: 1; }
+    .progress-row { display: flex; align-items: center; gap: 12px; }
+    .progress-track { flex: 1; height: 4px; background: #cecece; border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 75%; background: linear-gradient(178.95deg, #512da8 18.42%, #926af3 100%); border-radius: 2px; }
+    .progress-pct { font-family: 'Inter', sans-serif; font-size: 16px; color: #606060; white-space: nowrap; }
+    .btn-green { background: #4caf50; border: none; border-radius: 13px; padding: 12px; cursor: pointer; width: 100%; font-family: 'Lato', sans-serif; font-size: 17px; font-weight: 600; color: #fff; }
+    .query-card { background: #e3dfff; border-radius: 16px; box-shadow: 0px 1px 3px rgba(0,0,0,0.25); padding: 16px; display: flex; flex-direction: column; gap: 24px; }
+    .query-top { display: flex; gap: 12px; align-items: flex-start; }
+    .query-top img { width: 48px; height: 48px; flex-shrink: 0; }
+    .query-text { display: flex; flex-direction: column; gap: 12px; }
+    .query-heading { font-size: 17px; font-weight: 500; color: #282828; line-height: 1; }
+    .query-sub { font-family: 'Inter', sans-serif; font-size: 16px; color: #606060; line-height: 1; }
+    .profile-card { border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.25); padding: 16px; display: flex; flex-direction: column; gap: 16px; min-height: 354px; position: relative; overflow: hidden; }
+    .profile-card-bg { position: absolute; inset: 0; background: linear-gradient(134.8deg, rgb(81,45,168) 18.42%, rgb(146,106,243) 100%); border-radius: 16px; z-index: 0; }
+    .profile-card-overlay { position: absolute; inset: 0; border-radius: 16px; opacity: 0.5; z-index: 1; background-size: cover; background-position: center; }
+    .profile-card > * { position: relative; z-index: 2; }
+    .profile-card-header { display: flex; gap: 8px; align-items: center; }
+    .profile-card-header img { width: 24px; height: 24px; }
+    .profile-card-title { font-size: 21px; font-weight: 600; color: #fff; flex: 1; line-height: 1; }
+    .profile-box { background: #fff; border-radius: 8px; padding: 16px 8px; display: flex; flex-direction: column; gap: 16px; }
+    .profile-pct { font-family: 'Inter', sans-serif; font-size: 16px; color: #512da8; line-height: 1; }
+    .profile-progress-track { width: 100%; height: 8px; background: #e5e5e4; border-radius: 4px; overflow: hidden; }
+    .profile-progress-fill { height: 100%; width: 85%; background: #8ad143; border-radius: 4px; }
+    .profile-items { display: flex; flex-direction: column; gap: 8px; }
+    .profile-item { display: flex; align-items: center; gap: 8px; }
+    .profile-item img { width: 24px; height: 24px; flex-shrink: 0; }
+    .profile-item span { font-family: 'Inter', sans-serif; font-size: 16px; color: #282828; flex: 1; line-height: 1; }
+    .btn-complete { background: #fff; border: 1px solid #512da8; border-radius: 13px; padding: 12px; cursor: pointer; width: 100%; font-family: 'Lato', sans-serif; font-size: 17px; font-weight: 600; color: #282828; }
+    .bottom-nav { background: #fff; border-top: 1px solid #e3dfff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); flex-shrink: 0; }
+    .nav-tabs { display: flex; align-items: center; justify-content: space-between; padding: 8px 30px 3px; }
+    .nav-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; min-width: 45px; }
+    .nav-tab img { width: 28px; height: 28px; display: block; }
+    .nav-tab span { font-family: 'Inter', sans-serif; font-size: 16px; color: #282828; line-height: 1; text-align: center; white-space: nowrap; }
+    .nav-tab.active span { color: #512da8; }
+    .nav-copyright { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 4px 30px 8px; height: 25px; }
+    .nav-copyright img { width: 17px; height: 17px; display: block; }
+    .nav-copyright .brand-img { width: 48px; height: 15px; object-fit: cover; }
+    .nav-copyright span { font-family: 'Lato', sans-serif; font-size: 6px; color: #282828; }
+
+    /* ══════════════════════════════
+       SETTINGS
+    ══════════════════════════════ */
+    .app-header { background: #f7f6ff; flex-shrink: 0; }
+    .app-header .status-bar { background: #f7f6ff; }
+    .navbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 30px 24px; }
+    /* Profile + subscription card */
+    .profile-sub-card { border-radius: 16px; border: 1.5px solid #e3dfff; overflow: hidden; cursor: pointer; background: none; width: 100%; padding: 0; text-align: left; }
+    .profile-sub-top { display: flex; align-items: center; gap: 14px; padding: 16px; background: #fff; }
+    .ps-avatar { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; flex-shrink: 0; border: 2px solid #e3dfff; }
+    .ps-avatar img { width: 100%; height: 100%; display: block; }
+    .ps-user { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .ps-name { font-size: 17px; font-weight: 700; color: #282828; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ps-email { font-family: 'Inter', sans-serif; font-size: 13px; color: #888; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ps-chevron { width: 16px; height: 16px; display: block; opacity: 0.35; flex-shrink: 0; }
+    .profile-sub-bottom {
+      background: linear-gradient(135deg, #1e0a4a 0%, #3d1a8a 50%, #512da8 100%);
+      padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+    }
+    .ps-sub-icon { font-size: 15px; flex-shrink: 0; }
+    .ps-sub-info { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .ps-sub-name { font-size: 14px; font-weight: 700; color: #fff; line-height: 1; }
+    .ps-sub-dates { font-family: 'Inter', sans-serif; font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1; }
+    .ps-sub-pill { background: rgba(76,175,80,0.2); border: 1px solid rgba(76,175,80,0.4); border-radius: 20px; padding: 3px 10px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; color: #66bb6a; white-space: nowrap; flex-shrink: 0; }
+    /* kept for other uses */
+    .chevron img { width: 18px; height: 18px; display: block; opacity: 0.45; }
+    .quick-settings { display: flex; flex-direction: column; gap: 24px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; }
+    .setting-left { display: flex; align-items: center; gap: 8px; flex: 1; }
+    .setting-icon { width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .setting-icon img { width: 32px; height: 32px; display: block; }
+    .setting-text { display: flex; flex-direction: column; gap: 8px; }
+    .setting-name { font-size: 21px; font-weight: 600; color: #282828; line-height: 1; white-space: nowrap; }
+    .setting-value { font-family: 'Inter', sans-serif; font-size: 16px; color: #606060; line-height: 1; }
+    .setting-chevron img { width: 24px; height: 24px; display: block; }
+    .toggle-img { width: 34px; height: 20px; display: block; flex-shrink: 0; }
+    .program-row { display: flex; gap: 8px; align-items: flex-start; }
+    .program-icon { width: 32px; height: 32px; flex-shrink: 0; }
+    .program-icon img { width: 32px; height: 32px; display: block; }
+    .program-content { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .program-heading { font-size: 21px; font-weight: 600; color: #282828; line-height: 1; }
+    .program-details { display: flex; flex-direction: column; gap: 16px; }
+    .program-link { font-size: 21px; font-weight: 600; color: #512da8; line-height: 1; text-decoration: none; }
+    .program-cohort { font-size: 17px; font-weight: 500; color: #282828; line-height: 1; }
+    .sub-row { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 4px 0; background: none; border: none; width: 100%; text-align: left; }
+    .sub-icon { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg,#512da8,#7c4dff); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .sub-text { flex: 1; }
+    .sub-name { font-size: 17px; font-weight: 600; color: #282828; line-height: 1; }
+    .sub-status { font-family: 'Inter', sans-serif; font-size: 13px; color: #512da8; margin-top: 4px; font-weight: 500; }
+    .sub-chevron { width: 24px; height: 24px; }
+    .logout-row { display: flex; align-items: center; gap: 8px; background: none; border: none; cursor: pointer; padding: 0; }
+    .logout-icon { width: 32px; height: 32px; display: block; }
+    .logout-label { font-size: 21px; font-weight: 600; color: #ff3b30; line-height: 1; white-space: nowrap; }
+
+    /* ══════════════════════════════
+       MANAGE SUBSCRIPTION
+    ══════════════════════════════ */
+    .sub-card {
+      border-radius: 20px; overflow: hidden;
+      background: linear-gradient(150deg, #140830 0%, #2d1475 45%, #512da8 100%);
+      box-shadow: 0 12px 36px rgba(81,45,168,0.45);
+      position: relative;
+    }
+    .sub-card::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(45deg,rgba(255,255,255,0.025) 0,rgba(255,255,255,0.025) 1px,transparent 1px,transparent 22px);
+    }
+    .sub-card-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 20px 4px; position: relative; }
+    .sub-badge { display: flex; align-items: center; gap: 8px; background: rgba(255,215,0,0.15); border: 1.5px solid #ffd600; border-radius: 10px; padding: 7px 14px; }
+    .sub-badge-text { font-size: 13px; font-weight: 800; color: #ffd600; letter-spacing: 2px; }
+    .sub-active-pill { background: rgba(76,175,80,0.18); border: 1px solid #4caf50; border-radius: 20px; padding: 5px 12px; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; color: #4caf50; display: flex; align-items: center; gap: 5px; }
+    .sub-active-dot { width: 6px; height: 6px; border-radius: 50%; background: #4caf50; flex-shrink: 0; }
+    .sub-ring-section { display: flex; align-items: center; gap: 20px; padding: 18px 20px 20px; position: relative; }
+    .ring-container { position: relative; width: 96px; height: 96px; flex-shrink: 0; }
+    .ring-svg { width: 96px; height: 96px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 8; }
+    .ring-fill { fill: none; stroke: #ffd600; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 238; stroke-dashoffset: 60; }
+    .ring-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-days { font-size: 22px; font-weight: 800; color: #fff; line-height: 1; }
+    .ring-label { font-family: 'Inter', sans-serif; font-size: 9px; color: rgba(255,255,255,0.5); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .ring-info { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .ring-info-title { font-size: 16px; font-weight: 700; color: #fff; line-height: 1; }
+    .ring-info-sub { font-family: 'Inter', sans-serif; font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1; }
+    .ring-stats { display: flex; flex-direction: column; gap: 7px; margin-top: 2px; }
+    .ring-stat { display: flex; gap: 6px; align-items: center; }
+    .ring-stat-label { font-family: 'Inter', sans-serif; font-size: 11px; color: rgba(255,255,255,0.45); min-width: 56px; }
+    .ring-stat-value { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; color: #fff; }
+    .ring-stat-value.gold { color: #ffd600; }
+    .ring-stat-value.green { color: #66bb6a; }
+    .sub-card-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 0 20px; }
+    .sub-details-grid { display: grid; grid-template-columns: 1fr 1fr; padding: 4px 0 8px; }
+    .sub-detail-cell { padding: 14px 20px; display: flex; flex-direction: column; gap: 5px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .sub-detail-cell:nth-child(odd) { border-right: 1px solid rgba(255,255,255,0.06); }
+    .sub-detail-cell:nth-last-child(-n+2) { border-bottom: none; }
+    .sub-detail-key { font-family: 'Inter', sans-serif; font-size: 10px; color: rgba(255,255,255,0.4); font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
+    .sub-detail-val { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.35; }
+    .sub-renew-row { display: flex; align-items: flex-start; gap: 10px; background: #f0fdf4; border: 1px solid #c6f0d0; border-radius: 12px; padding: 13px 15px; }
+    .sub-renew-text { font-family: 'Inter', sans-serif; font-size: 13px; color: #2e7d32; line-height: 1.5; }
+    .action-list { display: flex; flex-direction: column; gap: 2px; }
+    .action-row { display: flex; align-items: center; gap: 14px; padding: 15px 16px; cursor: pointer; background: #fff; border-radius: 12px; border: 1.5px solid #f2f2f2; transition: background 0.15s; }
+    .action-row:hover { background: #fafafa; }
+    .action-row-icon { font-size: 17px; width: 24px; text-align: center; flex-shrink: 0; }
+    .action-row-label { flex: 1; font-size: 15px; font-weight: 500; color: #282828; }
+    .action-row-label.danger { color: #e53935; }
+    .action-row-chev { font-size: 18px; color: #ccc; }
+    .change-plan-btn { background: linear-gradient(135deg,#512da8,#7c4dff); border: none; border-radius: 13px; padding: 15px; width: 100%; cursor: pointer; font-family: 'Lato', sans-serif; font-size: 17px; font-weight: 700; color: #fff; box-shadow: 0 4px 16px rgba(81,45,168,0.35); }
+
+    /* ══════════════════════════════
+       CHOOSE YOUR PLAN
+    ══════════════════════════════ */
+    .plan-subtitle { font-family: 'Inter', sans-serif; font-size: 14px; color: #888; line-height: 1.5; margin-top: -12px; }
+    .plan-cards-wrap { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Annual — hero card */
+    .plan-card-annual {
+      border-radius: 20px; padding: 22px 20px; cursor: pointer;
+      position: relative; overflow: hidden;
+      background: linear-gradient(150deg, #140830 0%, #2d1475 50%, #512da8 100%);
+      border: 2px solid rgba(255,255,255,0.08);
+      box-shadow: 0 6px 24px rgba(81,45,168,0.3);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .plan-card-annual::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(45deg,rgba(255,255,255,0.025) 0,rgba(255,255,255,0.025) 1px,transparent 1px,transparent 20px);
+    }
+    .plan-card-annual.selected { border-color: #ffd600; box-shadow: 0 8px 32px rgba(81,45,168,0.5), 0 0 0 1px rgba(255,214,0,0.2); }
+
+    .plan-ribbon {
+      position: absolute; top: 0; right: 20px;
+      background: #ffd600; color: #1a0050;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.8px;
+      padding: 6px 12px 5px; border-radius: 0 0 8px 8px;
+    }
+    .plan-annual-inner { display: flex; flex-direction: column; gap: 14px; position: relative; padding-top: 8px; }
+    .plan-annual-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .plan-annual-titles { display: flex; flex-direction: column; gap: 3px; }
+    .plan-tag { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 1px; }
+    .plan-annual-name { font-size: 20px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .plan-2m-badge { background: rgba(255,215,0,0.18); border: 1px solid rgba(255,214,0,0.35); border-radius: 20px; padding: 4px 10px; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700; color: #ffd600; white-space: nowrap; align-self: flex-start; margin-top: 4px; }
+    .plan-annual-price-row { display: flex; align-items: flex-end; gap: 6px; }
+    .plan-annual-price { font-size: 34px; font-weight: 800; color: #fff; line-height: 1; }
+    .plan-annual-period { font-family: 'Inter', sans-serif; font-size: 14px; color: rgba(255,255,255,0.45); padding-bottom: 4px; }
+    .plan-annual-equiv { font-family: 'Inter', sans-serif; font-size: 13px; color: rgba(255,255,255,0.55); }
+    .plan-annual-equiv strong { color: rgba(255,255,255,0.85); }
+    .plan-savings-bar { background: rgba(255,214,0,0.1); border: 1px solid rgba(255,214,0,0.22); border-radius: 9px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .plan-savings-label { font-family: 'Inter', sans-serif; font-size: 13px; color: rgba(255,255,255,0.6); }
+    .plan-savings-val { font-size: 15px; font-weight: 800; color: #ffd600; }
+    .plan-annual-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; }
+    .plan-card-annual.selected .plan-annual-check { background: #ffd600; border-color: #ffd600; }
+    .plan-annual-check svg { display: none; }
+    .plan-card-annual.selected .plan-annual-check svg { display: block; }
+
+    /* Monthly — clean secondary */
+    .plan-card-monthly {
+      border-radius: 16px; padding: 20px; cursor: pointer;
+      background: #fff; border: 2px solid #e8e8e8;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .plan-card-monthly.selected { border-color: #512da8; background: #f7f6ff; }
+    .plan-monthly-inner { display: flex; flex-direction: column; gap: 10px; }
+    .plan-monthly-header { display: flex; justify-content: space-between; align-items: center; }
+    .plan-monthly-titles { display: flex; flex-direction: column; gap: 3px; }
+    .plan-monthly-name { font-size: 18px; font-weight: 700; color: #282828; line-height: 1.2; }
+    .plan-monthly-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ddd; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; }
+    .plan-card-monthly.selected .plan-monthly-check { background: #512da8; border-color: #512da8; }
+    .plan-monthly-check svg { display: none; }
+    .plan-card-monthly.selected .plan-monthly-check svg { display: block; }
+    .plan-monthly-price-row { display: flex; align-items: flex-end; gap: 6px; }
+    .plan-monthly-price { font-size: 30px; font-weight: 800; color: #512da8; line-height: 1; }
+    .plan-monthly-period { font-family: 'Inter', sans-serif; font-size: 13px; color: #aaa; padding-bottom: 3px; }
+    .plan-monthly-note { font-family: 'Inter', sans-serif; font-size: 12px; color: #bbb; }
+
+    .discount-section { display: flex; flex-direction: column; gap: 8px; }
+    .discount-label { font-size: 14px; font-weight: 600; color: #282828; }
+    .discount-row { display: flex; gap: 8px; }
+    .discount-input { flex: 1; padding: 11px 14px; border: 1.5px solid #e8e8e8; border-radius: 11px; font-family: 'Lato', sans-serif; font-size: 14px; color: #282828; outline: none; transition: border-color 0.2s; text-transform: uppercase; letter-spacing: 1px; }
+    .discount-input::placeholder { text-transform: none; letter-spacing: 0; color: #bbb; font-size: 13px; }
+    .discount-input:focus { border-color: #512da8; }
+    .apply-btn { padding: 11px 16px; background: #512da8; color: #fff; border: none; border-radius: 11px; font-family: 'Lato', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .trust-row { display: flex; justify-content: space-between; gap: 6px; background: #f9f9f9; border-radius: 12px; padding: 12px 10px; }
+    .trust-item { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; text-align: center; }
+    .trust-icon { font-size: 17px; }
+    .trust-text { font-family: 'Inter', sans-serif; font-size: 10px; color: #999; line-height: 1.3; }
+    .subscribe-btn { background: linear-gradient(135deg,#512da8,#7c4dff); color: #fff; border: none; border-radius: 13px; padding: 16px; width: 100%; font-family: 'Lato', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 20px rgba(81,45,168,0.4); transition: opacity 0.2s; letter-spacing: 0.2px; }
+    .subscribe-btn:hover { opacity: 0.9; }
+    .cta-note { font-family: 'Inter', sans-serif; font-size: 11px; color: #bbb; text-align: center; line-height: 1.5; }
+
+    /* ══════════════════════════════
+       ACCOUNT DETAILS
+    ══════════════════════════════ */
+    .account-main { flex: 1; display: flex; flex-direction: column; gap: 24px; padding: 24px 30px; overflow-y: auto; }
+    .nav-section { display: flex; flex-direction: column; gap: 24px; }
+    .account-page-title { font-size: 17px; font-weight: 500; color: #282828; }
+    .avatar-section { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .avatar { width: 80px; height: 80px; border-radius: 50%; overflow: hidden; }
+    .avatar img { width: 100%; height: 100%; display: block; }
+    .edit-photo-btn { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid #512da8; border-radius: 13px; background: #fff; cursor: pointer; }
+    .edit-photo-btn img { width: 24px; height: 24px; display: block; }
+    .edit-photo-label { font-size: 17px; font-weight: 600; color: #000; }
+    .segment { display: flex; border-radius: 10px; overflow: hidden; width: 100%; }
+    .segment-tab { flex: 1; padding: 8px 12px; font-size: 17px; font-weight: 500; text-align: center; cursor: pointer; border: none; font-family: 'Lato', sans-serif; box-shadow: 0 1px 3px 0 rgba(0,0,0,0.25); transition: background 0.2s, color 0.2s; }
+    .segment-tab.active { background: #e3dfff; color: #512da8; }
+    .segment-tab.inactive { background: #fff; color: #282828; }
+    .info-section { display: flex; flex-direction: column; gap: 16px; }
+    .section-header { display: flex; align-items: center; gap: 8px; }
+    .section-icon { width: 28px; height: 28px; flex-shrink: 0; }
+    .section-icon.sm { width: 24px; height: 24px; }
+    .section-icon img { width: 100%; height: 100%; display: block; }
+    .section-heading { font-size: 21px; font-weight: 600; color: #512da8; white-space: nowrap; }
+    .section-line { flex: 1; height: 1px; background: #e0e0e0; }
+    .fields { display: flex; flex-direction: column; gap: 24px; }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field-label { font-size: 17px; font-weight: 500; color: #606060; line-height: 1; }
+    .field-value { font-size: 21px; font-weight: 600; color: #282828; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-footer { padding: 0 30px 24px; flex-shrink: 0; }
+    .edit-details-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 12px; border: 1px solid #512da8; border-radius: 13px; background: #fff; cursor: pointer; font-family: 'Lato', sans-serif; }
+    .edit-details-btn img { width: 20px; height: 20px; display: block; }
+    .edit-details-label { font-size: 17px; font-weight: 600; color: #282828; }
+  </style>
+</head>
+<body>
+<div class="app-wrap">
+
+  <!-- ═══════════════════ HOME ═══════════════════ -->
+  <div class="screen active" id="s-home">
+
+    <div class="status-bar home-statusbar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons"><img src="https://www.figma.com/api/mcp/asset/f2424349-52a8-4687-beaf-ff3696b55091" alt="signal" /></div>
+    </div>
+
+    <div class="home-navbar">
+      <div class="logo"><img src="https://www.figma.com/api/mcp/asset/808593e7-9451-4a26-856a-9391e403b014" alt="Billion Tools" /></div>
+      <div class="nav-icons">
+        <img class="icon-search" src="https://www.figma.com/api/mcp/asset/2cf3c4be-53c0-4faf-a61f-e9be5f065ad2" alt="Search" />
+        <img class="icon-lang"   src="https://www.figma.com/api/mcp/asset/0e5dff4c-bb45-458c-9649-99034c858417" alt="Language" />
+        <img class="icon-font"   src="https://www.figma.com/api/mcp/asset/65399f1a-509b-45e6-8e16-2f12d811ce7e" alt="Font" />
+        <img class="icon-sound"  src="https://www.figma.com/api/mcp/asset/b8fa4982-911b-4e54-a836-0ccdb4b14cd1" alt="Sound" />
+        <img class="icon-gear"   src="https://www.figma.com/api/mcp/asset/abcbd9e1-8784-40f9-ba1d-b2523dc04694" alt="Settings" onclick="goTo('s-settings','p-settings')" />
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="welcome-card">
+        <div class="welcome-top">
+          <div class="welcome-left">
+            <div class="welcome-greeting">
+              <span>Welcome,</span>
+              <img src="https://www.figma.com/api/mcp/asset/0d3d8441-0ba2-4600-82ea-c1bc71522f51" alt="wave" />
+            </div>
+            <div class="welcome-text">
+              <div class="welcome-name">Arjun</div>
+              <div class="welcome-company">Poornatha Partnering Entrepreneurs Private Limited</div>
+            </div>
+          </div>
+          <div class="welcome-right">
+            <img class="welcome-avatar" src="https://www.figma.com/api/mcp/asset/12b51e5b-588f-4bfe-984c-98e7a999f326" alt="Arjun" />
+            <div class="welcome-coins">
+              <img src="https://www.figma.com/api/mcp/asset/3ab088fd-a515-440b-9e6f-642b5949f35b" alt="coin" />
+              <span>5568</span>
+            </div>
+          </div>
+        </div>
+        <button class="get-premium-btn" onclick="goTo('s-settings','p-plans')">
+          👑 Get Premium
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="thought-card">
+        <div class="thought-image-wrap">
+          <img src="https://www.figma.com/api/mcp/asset/dd44a387-a8f7-4f46-ba64-73dfefbadf61" alt="Thought" />
+          <div class="quote-badge"><img src="https://www.figma.com/api/mcp/asset/d5ce8237-74a0-4fa4-b235-7686a77dc74c" alt="quote" /></div>
+        </div>
+        <div class="thought-title">Horses Don't Run at the Same Speed</div>
+        <div class="thought-actions">
+          <button class="btn-primary">
+            <span>Read More</span>
+            <img src="https://www.figma.com/api/mcp/asset/cebf679e-12dd-4128-bdb1-187f0ada9d2e" alt="arrow" />
+          </button>
+          <button class="btn-outline">
+            <span>Thoughts History</span>
+            <img src="https://www.figma.com/api/mcp/asset/cf4ba302-23d6-41e1-8233-c399510e6189" alt="history" />
+          </button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="learning-card">
+        <div class="learning-thumb">
+          <img src="https://www.figma.com/api/mcp/asset/3ab2a9c9-5aa9-4ad3-9911-2ab4debc3672" alt="Elevator Pitch" />
+          <span class="video-badge">Video</span>
+        </div>
+        <div class="learning-body">
+          <div class="learning-info">
+            <div class="learning-title">Elevator Pitch</div>
+            <div class="learning-section">Section 1 of 6</div>
+            <div class="progress-row">
+              <div class="progress-track"><div class="progress-fill"></div></div>
+              <span class="progress-pct">75%</span>
+            </div>
+          </div>
+          <button class="btn-green">Continue Learning</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="query-card">
+        <div class="query-top">
+          <img src="https://www.figma.com/api/mcp/asset/572b313b-c6d5-4993-83bf-d0f58e647e58" alt="query" />
+          <div class="query-text">
+            <div class="query-heading">Ask a Query</div>
+            <div class="query-sub">Have questions or feedback? Let us know!</div>
+          </div>
+        </div>
+        <button class="btn-primary">
+          <img src="https://www.figma.com/api/mcp/asset/44869bbb-8432-4a1d-9087-ecfa531c6964" alt="send" />
+          <span>Send Query</span>
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="profile-card">
+        <div class="profile-card-bg"></div>
+        <div class="profile-card-overlay" style="background-image:url('https://www.figma.com/api/mcp/asset/95e74d41-d05a-403a-960b-ed75a8298ae3');"></div>
+        <div class="profile-card-header">
+          <img src="https://www.figma.com/api/mcp/asset/ee7b98c6-8195-49d2-a368-cb56b80032f7" alt="person" />
+          <span class="profile-card-title">Profile Status</span>
+        </div>
+        <div class="profile-box">
+          <div class="profile-pct">90% Completed</div>
+          <div class="profile-progress-track"><div class="profile-progress-fill"></div></div>
+          <div class="profile-items">
+            <div class="profile-item"><img src="https://www.figma.com/api/mcp/asset/c14afef3-7da6-421e-b90a-373b84790961" alt="done" /><span>Personal Information</span></div>
+            <div class="profile-item"><img src="https://www.figma.com/api/mcp/asset/c14afef3-7da6-421e-b90a-373b84790961" alt="done" /><span>Company Information</span></div>
+            <div class="profile-item"><img src="https://www.figma.com/api/mcp/asset/515bcbef-b6ce-4bb2-a368-94edda1bda4b" alt="pending" /><span>Profile Picture</span></div>
+          </div>
+        </div>
+        <button class="btn-complete">Complete Profile</button>
+      </div>
+
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-tabs">
+        <div class="nav-tab active">
+          <img src="https://www.figma.com/api/mcp/asset/d33af865-a2ed-49ba-8bed-11099a715714" alt="Home" /><span>Home</span>
+        </div>
+        <div class="nav-tab">
+          <img src="https://www.figma.com/api/mcp/asset/0451f516-9f8b-40cb-8f12-aee22e2500b0" alt="Courses" /><span>Courses</span>
+        </div>
+        <div class="nav-tab">
+          <img src="https://www.figma.com/api/mcp/asset/a037a33f-432a-4038-9415-246ac02c8457" alt="Library" /><span>Library</span>
+        </div>
+        <div class="nav-tab">
+          <img src="https://www.figma.com/api/mcp/asset/6c63f8ee-7896-4fd2-bbdc-2085c6478c41" alt="Tools" /><span>Tools</span>
+        </div>
+      </div>
+      <div class="nav-copyright">
+        <img src="https://www.figma.com/api/mcp/asset/67bc4722-011e-42b3-a670-3b86121b1f66" alt="copyright" />
+        <img class="brand-img" src="https://www.figma.com/api/mcp/asset/2b9bb390-b1d5-45f1-a8e6-92ffd96d943f" alt="Poornatha" />
+        <span>2025</span>
+      </div>
+    </div>
+
+  </div><!-- /s-home -->
+
+
+  <!-- ═══════════════════ SETTINGS ═══════════════════ -->
+  <div class="screen" id="s-settings">
+
+    <div class="app-header">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons"><img src="https://www.figma.com/api/mcp/asset/08649a67-2968-4829-83e5-28f2147d3b28" alt="signal" /></div>
+      </div>
+      <div class="navbar">
+        <div class="logo"><img src="https://www.figma.com/api/mcp/asset/241253ce-db5c-4774-85dc-0eaef00e2b17" alt="Billion Tools" /></div>
+        <div class="nav-icons">
+          <img class="icon-search" src="https://www.figma.com/api/mcp/asset/026897c2-a971-40f2-b895-f0befaa129f7" alt="Search" />
+          <img class="icon-lang"   src="https://www.figma.com/api/mcp/asset/da06e342-1a8a-4c6b-aa4b-cf94ea683003" alt="Language" />
+          <img class="icon-font"   src="https://www.figma.com/api/mcp/asset/a330f500-909a-45c6-a801-4cc61cfd53a5" alt="Font" />
+          <img class="icon-sound"  src="https://www.figma.com/api/mcp/asset/31ace072-18f0-433c-80b7-cd07dec41bc9" alt="Sound" />
+          <img class="icon-gear"   src="https://www.figma.com/api/mcp/asset/bfe9094b-1d0b-46fe-8bf6-fa1eecd27d17" alt="Settings" />
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: Settings Main -->
+    <div class="panel active" id="p-settings">
+      <button class="back-btn" onclick="goTo('s-home')">
+        <img src="https://www.figma.com/api/mcp/asset/1f91e477-cec8-4008-85f8-948a46224ce6" alt="back" />
+        <span class="back-label">Back</span>
+      </button>
+      <div class="page-title">Settings</div>
+
+      <!-- Profile + Subscription card -->
+      <button class="profile-sub-card" onclick="goTo('s-account')">
+        <div class="profile-sub-top">
+          <div class="ps-avatar"><img src="https://www.figma.com/api/mcp/asset/1d1c4002-0379-481c-8190-8fb54a2f5266" alt="Arjun" /></div>
+          <div class="ps-user">
+            <div class="ps-name">Arjun</div>
+            <div class="ps-email">arjun@example.com</div>
+          </div>
+          <img class="ps-chevron" src="https://www.figma.com/api/mcp/asset/e1e1eb88-9829-4525-af15-1e7c6a1851c6" alt=">" />
+        </div>
+        <div class="profile-sub-bottom">
+          <span class="ps-sub-icon">👑</span>
+          <div class="ps-sub-info">
+            <div class="ps-sub-name">Billion Tools Premium — Annual</div>
+            <div class="ps-sub-dates">1 Jan, 2025 &nbsp;→&nbsp; 31 Dec, 2025</div>
+          </div>
+          <div class="ps-sub-pill">Active</div>
+        </div>
+      </button>
+
+      <div class="divider"></div>
+
+      <div class="quick-settings">
+        <div class="section-label">Quick Settings</div>
+        <div class="setting-row">
+          <div class="setting-left">
+            <div class="setting-icon"><img src="https://www.figma.com/api/mcp/asset/9547af2f-c111-4d0f-a39e-4c9d3d74d524" alt="Language" /></div>
+            <div class="setting-text"><span class="setting-name">Language Selection</span><span class="setting-value">Tamil (Selected)</span></div>
+          </div>
+          <div class="setting-chevron"><img src="https://www.figma.com/api/mcp/asset/5ac7faa8-3135-4cdf-afd3-e26e5e038b40" alt=">" /></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-left">
+            <div class="setting-icon"><img src="https://www.figma.com/api/mcp/asset/74d3126d-f404-4055-b8ab-adbff3b1ca0b" alt="Font Size" /></div>
+            <div class="setting-text"><span class="setting-name">Font Size</span><span class="setting-value">Small</span></div>
+          </div>
+          <div class="setting-chevron"><img src="https://www.figma.com/api/mcp/asset/5ac7faa8-3135-4cdf-afd3-e26e5e038b40" alt=">" /></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-left">
+            <div class="setting-icon"><img src="https://www.figma.com/api/mcp/asset/967f740a-896d-48a0-ac84-9a2a444653c5" alt="Sound" /></div>
+            <div class="setting-text"><span class="setting-name">Sound</span><span class="setting-value">On</span></div>
+          </div>
+          <img class="toggle-img" src="https://www.figma.com/api/mcp/asset/f38479e8-456e-41ba-bb24-668f8f0d75dc" alt="toggle on" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-left">
+            <div class="setting-icon"><img src="https://www.figma.com/api/mcp/asset/e9775ecd-3248-48f4-9f24-a5d62576553c" alt="Notification" /></div>
+            <div class="setting-text"><span class="setting-name">Notification</span><span class="setting-value">On</span></div>
+          </div>
+          <img class="toggle-img" src="https://www.figma.com/api/mcp/asset/f38479e8-456e-41ba-bb24-668f8f0d75dc" alt="toggle on" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="program-row">
+        <div class="program-icon"><img src="https://www.figma.com/api/mcp/asset/6d076080-8d58-4fdb-aa92-4ea1b4404983" alt="Book" /></div>
+        <div class="program-content">
+          <div class="program-heading">Program &amp; Cohorts</div>
+          <div class="program-details">
+            <a href="#" class="program-link">New Journey Towards Growth</a>
+            <div class="program-cohort">Cohorts 1: March 2025 - Madurai</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <button class="logout-row">
+        <img class="logout-icon" src="https://www.figma.com/api/mcp/asset/47c188f5-782e-46fc-8afe-94985761fe2b" alt="logout" />
+        <span class="logout-label">Logout</span>
+      </button>
+    </div><!-- /p-settings -->
+
+
+    <!-- PANEL: Manage Subscription -->
+    <div class="panel" id="p-manage">
+      <button class="back-btn" onclick="showPanel('p-settings')">
+        <img src="https://www.figma.com/api/mcp/asset/1f91e477-cec8-4008-85f8-948a46224ce6" alt="back" />
+        <span class="back-label">Back</span>
+      </button>
+      <div class="page-title">Manage Subscription</div>
+
+      <!-- Unified premium card -->
+      <div class="sub-card">
+
+        <!-- Header -->
+        <div class="sub-card-header">
+          <div class="sub-badge">
+            <span style="font-size:15px;">👑</span>
+            <span class="sub-badge-text">PREMIUM</span>
+          </div>
+          <div class="sub-active-pill">
+            <span class="sub-active-dot"></span>Active
+          </div>
+        </div>
+
+        <!-- Ring + stats side by side -->
+        <div class="sub-ring-section">
+          <div class="ring-container">
+            <svg class="ring-svg" viewBox="0 0 96 96">
+              <circle class="ring-bg" cx="48" cy="48" r="38"/>
+              <circle class="ring-fill" cx="48" cy="48" r="38"/>
+            </svg>
+            <div class="ring-inner">
+              <span class="ring-days">275</span>
+              <span class="ring-label">days left</span>
+            </div>
+          </div>
+          <div class="ring-info">
+            <div>
+              <div class="ring-info-title">Annual Plan</div>
+              <div class="ring-info-sub">75% remaining</div>
+            </div>
+            <div class="ring-stats">
+              <div class="ring-stat">
+                <span class="ring-stat-label">Amount</span>
+                <span class="ring-stat-value gold">₹10,000/yr</span>
+              </div>
+              <div class="ring-stat">
+                <span class="ring-stat-label">Auto-Pay</span>
+                <span class="ring-stat-value green">Active ✓</span>
+              </div>
+              <div class="ring-stat">
+                <span class="ring-stat-label">Next Bill</span>
+                <span class="ring-stat-value">1 Jan, 2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-card-divider"></div>
+
+        <!-- Details grid -->
+        <div class="sub-details-grid">
+          <div class="sub-detail-cell">
+            <div class="sub-detail-key">🎓 Cohort</div>
+            <div class="sub-detail-val">New Journey<br/>Towards Growth</div>
+          </div>
+          <div class="sub-detail-cell">
+            <div class="sub-detail-key">🚀 Started</div>
+            <div class="sub-detail-val">1 Jan, 2025</div>
+          </div>
+          <div class="sub-detail-cell">
+            <div class="sub-detail-key">⏳ Expires</div>
+            <div class="sub-detail-val">31 Dec, 2025</div>
+          </div>
+          <div class="sub-detail-cell">
+            <div class="sub-detail-key">📅 Renews</div>
+            <div class="sub-detail-val">1 Jan, 2026</div>
+          </div>
+        </div>
+
+      </div><!-- /sub-card -->
+
+      <!-- Renewal notice -->
+      <div class="sub-renew-row">
+        <span style="font-size:16px;flex-shrink:0;">🔔</span>
+        <span class="sub-renew-text">Auto-renews on <strong>1 Jan, 2026</strong>. Cancel anytime from App Store or Play Store before renewal.</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="action-list">
+        <div class="action-row">
+          <span class="action-row-icon">📜</span>
+          <span class="action-row-label">Subscription History</span>
+          <span class="action-row-chev">›</span>
+        </div>
+        <div class="action-row">
+          <span class="action-row-icon">🧾</span>
+          <span class="action-row-label">Billing &amp; Invoices</span>
+          <span class="action-row-chev">›</span>
+        </div>
+        <div class="action-row">
+          <span class="action-row-icon">❌</span>
+          <span class="action-row-label danger">Cancel Subscription</span>
+          <span class="action-row-chev">›</span>
+        </div>
+      </div>
+
+      <button class="change-plan-btn" onclick="showPanel('p-plans')">✦ Change Plan</button>
+    </div><!-- /p-manage -->
+
+
+    <!-- PANEL: Choose Your Plan -->
+    <div class="panel" id="p-plans">
+      <button class="back-btn" onclick="showPanel('p-settings')">
+        <img src="https://www.figma.com/api/mcp/asset/1f91e477-cec8-4008-85f8-948a46224ce6" alt="back" />
+        <span class="back-label">Back</span>
+      </button>
+      <div class="page-title">Choose Your Plan</div>
+      <div class="plan-subtitle">Unlock the full Billion Tools experience — courses, expert tools &amp; cohort access.</div>
+
+      <div class="plan-cards-wrap">
+
+        <!-- Annual — hero (first, recommended) -->
+        <div class="plan-card-annual selected" id="card-annual" onclick="selectPlan('annual')">
+          <div class="plan-ribbon">BEST VALUE</div>
+          <div class="plan-annual-inner">
+            <div class="plan-annual-top">
+              <div class="plan-annual-titles">
+                <span class="plan-tag">Billion Tools Premium</span>
+                <span class="plan-annual-name">Annual Plan</span>
+              </div>
+              <div class="plan-annual-check">
+                <svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="#1a0050" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="plan-2m-badge">2 MONTHS FREE</div>
+            <div>
+              <div class="plan-annual-price-row">
+                <span class="plan-annual-price">₹10,000</span>
+                <span class="plan-annual-period">/year</span>
+              </div>
+              <div class="plan-annual-equiv">Just <strong>₹833/mo</strong> &nbsp;·&nbsp; + applicable taxes</div>
+            </div>
+            <div class="plan-savings-bar">
+              <span class="plan-savings-label">You save vs Monthly</span>
+              <span class="plan-savings-val">₹2,000/year</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly — secondary -->
+        <div class="plan-card-monthly" id="card-monthly" onclick="selectPlan('monthly')">
+          <div class="plan-monthly-inner">
+            <div class="plan-monthly-header">
+              <div class="plan-monthly-titles">
+                <span class="plan-tag" style="color:#bbb;">Billion Tools Premium</span>
+                <span class="plan-monthly-name">Monthly Plan</span>
+              </div>
+              <div class="plan-monthly-check">
+                <svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="plan-monthly-price-row">
+              <span class="plan-monthly-price">₹1,000</span>
+              <span class="plan-monthly-period">/month</span>
+            </div>
+            <div class="plan-monthly-note">+ applicable taxes &nbsp;·&nbsp; Billed monthly &nbsp;·&nbsp; Cancel anytime</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="discount-section">
+        <div class="discount-label">Have a Discount Code?</div>
+        <div class="discount-row">
+          <input class="discount-input" type="text" placeholder="Enter code (e.g. B2B50)" id="discountInput" />
+          <button class="apply-btn" onclick="applyDiscount()">Apply</button>
+        </div>
+        <div id="discountMsg" style="font-family:'Inter',sans-serif;font-size:13px;display:none;"></div>
+      </div>
+
+      <div class="trust-row">
+        <div class="trust-item"><div class="trust-icon">🔒</div><div class="trust-text">Secure<br/>Payment</div></div>
+        <div class="trust-item"><div class="trust-icon">↩️</div><div class="trust-text">Cancel<br/>Anytime</div></div>
+        <div class="trust-item"><div class="trust-icon">⚡</div><div class="trust-text">Instant<br/>Access</div></div>
+        <div class="trust-item"><div class="trust-icon">🛡️</div><div class="trust-text">Refund<br/>Assured</div></div>
+      </div>
+
+      <button class="subscribe-btn" id="subscribeBtn" onclick="showPanel('p-manage')">Subscribe Annual · ₹10,000/yr →</button>
+      <div class="cta-note">Processed securely via App Store or Play Store.<br/>By subscribing you agree to our Terms &amp; Conditions.</div>
+    </div><!-- /p-plans -->
+
+  </div><!-- /s-settings -->
+
+
+  <!-- ═══════════════════ ACCOUNT DETAILS ═══════════════════ -->
+  <div class="screen" id="s-account">
+
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons"><img src="https://www.figma.com/api/mcp/asset/525267c0-f35b-417d-8d0c-12204fd85d86" alt="signal" /></div>
+    </div>
+
+    <div class="account-main">
+      <div class="nav-section">
+        <button class="back-btn" onclick="goTo('s-settings','p-settings')">
+          <img src="https://www.figma.com/api/mcp/asset/6066d80b-5629-4791-92d6-83f7ff5a0086" alt="back" />
+          <span class="back-label">Back</span>
+        </button>
+        <div class="account-page-title">Account Details</div>
+      </div>
+
+      <div class="avatar-section">
+        <div class="avatar"><img src="https://www.figma.com/api/mcp/asset/a7b3d38b-a11e-4b88-98b2-6821f56fbe4e" alt="Arjun" /></div>
+        <button class="edit-photo-btn">
+          <img src="https://www.figma.com/api/mcp/asset/b67349ba-30c8-47e1-a36b-0a98e146dea4" alt="camera" />
+          <span class="edit-photo-label">Edit Photo</span>
+        </button>
+      </div>
+
+      <div class="segment">
+        <button class="segment-tab active" onclick="switchTab(this,'sec-personal')">Personal Details</button>
+        <button class="segment-tab inactive" onclick="switchTab(this,'sec-company')">Company Details</button>
+      </div>
+
+      <div class="info-section" id="sec-personal">
+        <div class="section-header">
+          <div class="section-icon"><img src="https://www.figma.com/api/mcp/asset/d20d8327-6c3a-40c9-873e-e6d46e2ad9fc" alt="person" /></div>
+          <span class="section-heading">Personal Details</span>
+          <div class="section-line"></div>
+        </div>
+        <div class="fields">
+          <div class="field"><span class="field-label">Name</span><span class="field-value">Arjun</span></div>
+          <div class="field"><span class="field-label">Email ID</span><span class="field-value">arjun@example.com</span></div>
+          <div class="field"><span class="field-label">Phone number</span><span class="field-value">+91 99000 99000</span></div>
+        </div>
+      </div>
+
+      <div class="info-section" id="sec-company">
+        <div class="section-header">
+          <div class="section-icon sm"><img src="https://www.figma.com/api/mcp/asset/21feadc5-ce4c-4f4d-8cc5-2b174ea7ce5c" alt="company" /></div>
+          <span class="section-heading">Company Details</span>
+          <div class="section-line"></div>
+        </div>
+        <div class="fields">
+          <div class="field"><span class="field-label">Company name</span><span class="field-value">XYZ Company</span></div>
+          <div class="field"><span class="field-label">Sector of the business</span><span class="field-value">E-commerce &amp; Retail</span></div>
+          <div class="field"><span class="field-label">Company location</span><span class="field-value">Chennai</span></div>
+          <div class="field"><span class="field-label">Number of employees</span><span class="field-value">51 to 100</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="account-footer">
+      <button class="edit-details-btn">
+        <img src="https://www.figma.com/api/mcp/asset/0847d84b-7d0e-4e9b-9b69-861d371a9fdc" alt="edit" />
+        <span class="edit-details-label">Edit Details</span>
+      </button>
+    </div>
+
+  </div><!-- /s-account -->
+
+</div><!-- /app-wrap -->
+
+<script>
+  function goTo(screenId, panelId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    if (panelId) {
+      document.querySelectorAll('#' + screenId + ' .panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(panelId).classList.add('active');
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function showPanel(panelId) {
+    document.querySelectorAll('#s-settings .panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(panelId).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  let activePlan = 'annual';
+  function selectPlan(plan) {
+    activePlan = plan;
+    document.getElementById('card-annual').classList.toggle('selected', plan === 'annual');
+    document.getElementById('card-monthly').classList.toggle('selected', plan === 'monthly');
+    const btn = document.getElementById('subscribeBtn');
+    if (btn) btn.textContent = plan === 'annual' ? 'Subscribe Annual · ₹10,000/yr →' : 'Subscribe Monthly · ₹1,000/mo →';
+  }
+
+  function applyDiscount() {
+    const code = document.getElementById('discountInput').value.trim().toUpperCase();
+    const msg  = document.getElementById('discountMsg');
+    const valid = { 'B2B50':'50% off applied!', 'LAUNCH20':'20% off applied!', 'PARTNER':'Partner discount applied!' };
+    if (valid[code])  { msg.textContent = '✓ ' + valid[code]; msg.style.color = '#4caf50'; }
+    else if (code)    { msg.textContent = '✗ Invalid code. Please try again.'; msg.style.color = '#e53935'; }
+    msg.style.display = code ? 'block' : 'none';
+  }
+
+  function switchTab(tab, sectionId) {
+    document.querySelectorAll('.segment-tab').forEach(t => { t.classList.remove('active'); t.classList.add('inactive'); });
+    tab.classList.remove('inactive'); tab.classList.add('active');
+    const target = document.getElementById(sectionId);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>
